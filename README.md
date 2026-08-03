@@ -8,7 +8,9 @@ knows nothing about what you do with the answer. There are no signs, houses, nak
 dashas, or derived points here. Longitudes in degrees, speeds in degrees per day, and the
 rising point. That's it.
 
-It runs entirely on the client. No API key, no server, no network calls.
+It runs entirely on the client: no API key, no account, no third-party service, and no data
+leaves the device. The only requests it makes are for its own `swisseph.wasm` and
+`swisseph.data`, served from wherever you host them.
 
 ---
 
@@ -118,10 +120,19 @@ not implement.
 
 ## Accuracy
 
-The computation is carried over unchanged from an engine validated against **23 JHora
-ground-truth charts** (positions, signs, nakshatras, padas, retrograde flags, and full
-Vimśottarī dāśā trees). `npm run verify` recomputes a reference chart and asserts every
-longitude to 1e-6°.
+This package computes longitudes, speeds and the ascendant, so those are what it asserts:
+`npm run verify` recomputes a reference chart and checks every longitude to 1e-6°.
+
+The wider evidence is indirect, and worth stating precisely because it is easy to overclaim.
+This code was extracted **unchanged** from an engine checked against **23 JHora ground-truth
+charts**. Those fixtures assert *derived* values — signs, nakshatras, padas, retrograde flags,
+full Vimśottarī dāśā trees — none of which this package computes. They are still meaningful
+evidence for the positions, because derived values cannot come out right if the longitudes are
+wrong: a nakshatra spans 13°20′ and a pada 3°20′, and the dāśā sequence is seeded from the
+Moon's exact position within its nakshatra. Drift shows up there long before it would be
+visible in a rounded degree readout.
+
+So: longitudes verified directly here, corroborated indirectly by that suite.
 
 Recipe: `set_sid_mode(<ayanamsa>)` → `calc_ut(body, SWIEPH|SIDEREAL|SPEED)` geocentric.
 `swe_houses` returns tropical values, so the sidereal ascendant is
