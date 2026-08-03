@@ -1,0 +1,52 @@
+diff --git a/node_modules/swisseph-wasm/src/swisseph.js b/node_modules/swisseph-wasm/src/swisseph.js
+index 1cfa4e2..6ec8f78 100644
+--- a/node_modules/swisseph-wasm/src/swisseph.js
++++ b/node_modules/swisseph-wasm/src/swisseph.js
+@@ -321,17 +321,22 @@ class SwissEph {
+   async initSwissEph() {
+     let moduleConfig = {};
+     
+-    // In Node.js environment, we need to help locate the WASM and data files
+-    if (typeof process !== 'undefined' && process.versions && process.versions.node) {
++    /* PATCHED for vedic-ephemeris.
++       Upstream resolves the runtime assets at '../wasm/' relative to this source
++       file. This package ships a BUNDLED artifact instead, with swisseph.wasm and
++       swisseph.data sitting NEXT TO the bundle in dist/ — so both branches below
++       resolve adjacent to the running module. That lets a consumer mount dist/
++       at any path (e.g. /ephemeris/) without rebuilding or configuring anything.
++       See scripts/build.mjs and the README. */
++    const isNode =
++      typeof process !== 'undefined' && process.versions && process.versions.node;
++
++    if (isNode) {
+       try {
+-        const { fileURLToPath } = await import('url');
+-        const { dirname, join } = await import('path');
+-        const __filename = fileURLToPath(import.meta.url);
+-        const __dirname = dirname(__filename);
+-        
++        const { fileURLToPath } = await import(/* turbopackIgnore: true */ 'url');
+         moduleConfig.locateFile = (path, prefix) => {
+           if (path.endsWith('.data') || path.endsWith('.wasm')) {
+-            return join(__dirname, '../wasm', path);
++            return fileURLToPath(new URL(path, import.meta.url));
+           }
+           return prefix + path;
+         };
+@@ -339,10 +344,14 @@ class SwissEph {
+         console.warn('Failed to configure path resolution for SwissEph WASM:', e);
+       }
+     } else {
+-      // Browser environment
++      // Browser / Web Worker: resolve next to the script that is executing. In a
++      // Worker self.location.href IS the worker URL, so dist/ can live anywhere.
+       moduleConfig.locateFile = (path, prefix) => {
+         if (path.endsWith('.data') || path.endsWith('.wasm')) {
+-          return new URL('../wasm/' + path, import.meta.url).href;
++          const base =
++            (typeof self !== 'undefined' && self.location && self.location.href) ||
++            import.meta.url;
++          return new URL(path, base).href;
+         }
+         return prefix + path;
+       };

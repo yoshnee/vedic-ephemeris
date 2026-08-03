@@ -1,0 +1,43 @@
+{
+  "name": "vedic-ephemeris",
+  "version": "1.0.0",
+  "description": "Sidereal planetary positions in the browser or Node, via Swiss Ephemeris compiled to WebAssembly. Astronomy only — no astrological interpretation.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yoshnee/vedic-ephemeris.git"
+  },
+  "keywords": [
+    "swiss-ephemeris",
+    "ephemeris",
+    "sidereal",
+    "ayanamsa",
+    "astronomy",
+    "webassembly",
+    "worker"
+  ],
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": "./dist/node.mjs",
+    "./worker": "./dist/worker.js",
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/node.mjs",
+  "scripts": {
+    "build": "patch-package && node scripts/build.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "patch-package": "^8.0.1",
+    "swisseph-wasm": "0.0.5"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

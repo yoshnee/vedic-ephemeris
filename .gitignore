@@ -1,0 +1,7 @@
+node_modules/
+*.log
+.DS_Store
+
+# NOTE: dist/ is deliberately NOT ignored. This package is consumed as a git
+# dependency, so there is no publish step to build on — the artifact ships in
+# the repo. See README "Why dist/ is committed".
